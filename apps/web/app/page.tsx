@@ -205,7 +205,7 @@ export default function Page() {
             </div>
             <div className="text-[11px] text-zinc-400 mono mt-1">localhost:8000 • CORS open for dev</div>
           </div>
-          <div className="text-[11px] mono text-zinc-500 text-center">SatQuery v1.0 • Deterministic-first • Offline-capable</div>
+          <div className="text-[11px] mono text-zinc-400 text-center">SatQuery v1.0 • Deterministic-first • Offline-capable</div>
         </div>
       </aside>
 
@@ -621,7 +621,7 @@ function AnalysisWorkspace(props: any) {
             </CardHeader>
             <div className="p-4">
               {!result ? (
-                <div className="text-sm text-zinc-500">
+                <div className="text-sm text-zinc-600">
                   Query → <span className="mono bg-zinc-100 px-1 rounded">classify</span> → <span className="mono bg-zinc-100 px-1 rounded">validate</span> → <span className="mono bg-zinc-100 px-1 rounded">plan tools</span> → <span className="mono bg-zinc-100 px-1 rounded">execute</span> → <span className="mono bg-zinc-100 px-1 rounded">fuse</span> → answer.
                   <div className="mt-3 text-xs mono bg-zinc-900 text-zinc-100 p-3 rounded-xl">Validated plan will appear here with tool reasons and params — auditable per SIH trace requirement.</div>
                 </div>
@@ -662,12 +662,12 @@ function AnalysisWorkspace(props: any) {
             {traceOpen && (
               <div className="p-4 mono text-xs leading-relaxed space-y-1.5 max-h-[380px] overflow-auto bg-zinc-900 text-zinc-100 scrollbar-thin">
                 {!result ? (
-                  <div className="text-zinc-500">Awaiting analysis… The agent will emit task → validation → tool selection → execution → fusion → confidence.</div>
+                  <div className="text-zinc-400">Awaiting analysis… The agent will emit task → validation → tool selection → execution → fusion → confidence.</div>
                 ) : (
                   result.execution_trace.map((s: any) => (
                     <div key={s.step} className="flex gap-2">
                       <span className={cn(s.status === "ok" ? "text-emerald-400" : s.status === "warn" ? "text-amber-400" : "text-red-400")}>{s.status === "ok" ? "✓" : s.status === "warn" ? "⚠" : "✗"}</span>
-                      <span className="text-zinc-500">[{String(s.step).padStart(2, "0")}]</span>
+                      <span className="text-zinc-400">[{String(s.step).padStart(2, "0")}]</span>
                       <span className="text-zinc-200">{s.action}</span>
                       <span className="text-zinc-400">— {s.detail}</span>
                       {s.tool && <span className="ml-auto px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700">{s.tool}</span>}
