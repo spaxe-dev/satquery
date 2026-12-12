@@ -741,13 +741,13 @@ function AnalysisWorkspace(props: any) {
                     <div className="text-xs font-bold tracking-widest text-zinc-500">ANSWER</div>
                     <div className="mt-2 text-sm leading-relaxed text-zinc-800 whitespace-pre-wrap">{result.answer}</div>
                   </div>
-                  {result.caption && (
+                  {result.caption && result.caption !== result.answer && (
                     <div>
                       <div className="text-xs font-bold tracking-widest text-zinc-500">CAPTION</div>
                       <div className="mt-1 text-sm text-zinc-700 italic">{result.caption}</div>
                     </div>
                   )}
-                  {result.change_description && (
+                  {result.change_description && !result.answer.includes(result.change_description) && (
                     <div>
                       <div className="text-xs font-bold tracking-widest text-zinc-500">CHANGE ANALYSIS</div>
                       <div className="mt-1 text-sm">
