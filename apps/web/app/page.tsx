@@ -60,6 +60,11 @@ const DEMOS = [
   { id: 5, label: "DEMO 5", sub: "Invalid", query: "What changed between these two dates?", files: ["data/demo/invalid_inputs/small_128.png", "data/demo/invalid_inputs/large_512.png"] },
 ];
 
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default function Page() {
   const [nav, setNav] = useState("overview");
   const [health, setHealth] = useState<any>(null);
@@ -342,7 +347,7 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
                 <div className="text-xs font-extrabold mono">{d.label}</div>
                 <div className="text-sm font-bold">{d.sub}</div>
                 <div className="text-[11px] mt-1 leading-snug opacity-70 line-clamp-3">{d.query}</div>
-                <div className="mt-2 text-[11px] mono opacity-60">{d.files.length} image(s)</div>
+                <div className="mt-2 text-[11px] mono opacity-60">{count(d.files.length, "image")}</div>
               </button>
             ))}
           </div>
@@ -564,7 +569,7 @@ function AnalysisWorkspace(props: any) {
               <Button onClick={runAnalysis} disabled={loading || !query.trim() || files.length === 0} aria-busy={loading} className="flex-1 py-3 gap-2">
                 {loading ? <Clock className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} {loading ? "ANALYZING…" : "ANALYZE"}
               </Button>
-              <span className="text-xs text-zinc-500 mono">{files.length} image(s) • {query.length} chars</span>
+              <span className="text-xs text-zinc-500 mono">{count(files.length, "image")} • {query.length} chars</span>
             </div>
 
             <div className="mt-4 grid grid-cols-5 gap-2 text-[11px]">
@@ -918,7 +923,7 @@ function GroundingView({ result }: any) {
   const boxes = result.grounding_boxes;
   return (
     <div className="rounded-xl border overflow-hidden">
-      <div className="px-3 py-2 bg-violet-50 mono text-xs font-bold">GROUNDING — {boxes.length} box(es)</div>
+      <div className="px-3 py-2 bg-violet-50 mono text-xs font-bold">GROUNDING — {count(boxes.length, "box")}</div>
       <div className="relative w-full flex justify-center bg-zinc-50 p-2">
         <div className="relative inline-block">
           <img src={`data:image/png;base64,${result.previews[0].preview_b64}`} className="max-h-[320px] object-contain" alt="ground" id="groundImg" />
