@@ -74,6 +74,7 @@ export default function Page() {
   const [traceOpen, setTraceOpen] = useState(true);
   const [evidenceTab, setEvidenceTab] = useState<"all" | "change" | "optical" | "sar" | "fusion" | "ground">("all");
   const [compare, setCompare] = useState(50);
+  const [activeDemo, setActiveDemo] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Health polling
@@ -105,6 +106,7 @@ export default function Page() {
 
   const runAnalysis = async () => {
     if (!query.trim() || files.length === 0) return;
+    setActiveDemo(null);
     setLoading(true);
     setError(null);
     setResult(null);
@@ -122,6 +124,7 @@ export default function Page() {
   const runDemo = async (id: number) => {
     const demo = DEMOS.find((d) => d.id === id)!;
     setQuery(demo.query);
+    setActiveDemo(id);
     setResult(null);
     setError(null);
     setLoading(true);
@@ -153,6 +156,7 @@ export default function Page() {
     setFiles([]);
     setResult(null);
     setError(null);
+    setActiveDemo(null);
   };
 
   return (
@@ -225,6 +229,7 @@ export default function Page() {
             health={health}
             registry={registry}
             recent={recent}
+            activeDemo={activeDemo}
             onRunDemo={runDemo}
             setNav={setNav}
           />
@@ -238,6 +243,7 @@ export default function Page() {
             result={result}
             loading={loading}
             error={error}
+            activeDemo={activeDemo}
             traceOpen={traceOpen}
             setTraceOpen={setTraceOpen}
             evidenceTab={evidenceTab}
@@ -268,7 +274,7 @@ export default function Page() {
 // ---------------------------------------------------------------------------
 // Overview
 // ---------------------------------------------------------------------------
-function Overview({ health, registry, recent, onRunDemo, setNav }: any) {
+function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: any) {
   const toolCount = registry?.tools?.length ?? 5;
   const stats = [
     { label: "Analyses", value: recent.length, sub: "this session", icon: BarChart3, color: "bg-zinc-900 text-white" },
@@ -321,9 +327,16 @@ function Overview({ health, registry, recent, onRunDemo, setNav }: any) {
               <button
                 key={d.id}
                 onClick={() => onRunDemo(d.id)}
+                aria-pressed={activeDemo === d.id}
                 className={cn(
                   "rounded-2xl border-2 p-4 text-left hover:shadow-md transition",
-                  d.id === 4 ? "border-amber-300 bg-amber-50" : d.id === 5 ? "border-red-200 bg-red-50" : d.id === 1 ? "border-zinc-900 bg-zinc-900 text-white" : "bg-white"
+                  activeDemo === d.id
+                    ? "border-zinc-900 bg-zinc-900 text-white"
+                    : d.id === 4
+                    ? "border-amber-300 bg-amber-50"
+                    : d.id === 5
+                    ? "border-red-200 bg-red-50"
+                    : "border-zinc-200 bg-white"
                 )}
               >
                 <div className="text-xs font-extrabold mono">{d.label}</div>
@@ -433,7 +446,7 @@ function Overview({ health, registry, recent, onRunDemo, setNav }: any) {
 // ---------------------------------------------------------------------------
 function AnalysisWorkspace(props: any) {
   const {
-    query, setQuery, files, previews, result, loading, error, traceOpen, setTraceOpen, evidenceTab, setEvidenceTab, compare, setCompare, onDrop, handleFiles, fileInputRef, runAnalysis, runDemo, clearAll, setFiles,
+    query, setQuery, files, previews, result, loading, error, activeDemo, traceOpen, setTraceOpen, evidenceTab, setEvidenceTab, compare, setCompare, onDrop, handleFiles, fileInputRef, runAnalysis, runDemo, clearAll, setFiles,
   } = props;
 
   return (
@@ -547,7 +560,7 @@ function AnalysisWorkspace(props: any) {
 
             <div className="mt-4 grid grid-cols-5 gap-2 text-[11px]">
               {DEMOS.map((d) => (
-                <button key={d.id} onClick={() => runDemo(d.id)} className={cn("py-2 rounded-xl border font-bold", d.id === 4 ? "border-amber-300 bg-amber-50" : d.id === 5 ? "border-red-300 bg-red-50" : d.id === 1 ? "border-zinc-900 bg-zinc-900 text-white" : "border-zinc-300 bg-white")}>
+                <button key={d.id} onClick={() => runDemo(d.id)} aria-pressed={activeDemo === d.id} className={cn("py-2 rounded-xl border font-bold", activeDemo === d.id ? "border-zinc-900 bg-zinc-900 text-white" : d.id === 4 ? "border-amber-300 bg-amber-50" : d.id === 5 ? "border-red-300 bg-red-50" : "border-zinc-300 bg-white")}>
                   {d.label}
                   <br />
                   <span className="font-normal">{d.sub}</span>
