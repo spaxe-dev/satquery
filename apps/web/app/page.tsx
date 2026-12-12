@@ -176,7 +176,7 @@ export default function Page() {
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav aria-label="Sections" className="flex-1 px-3 py-4 space-y-1">
           {NAV.map((item) => {
             const Icon = item.icon;
             const active = nav === item.id;
@@ -215,7 +215,7 @@ export default function Page() {
           <div className="w-8 h-8 rounded-lg bg-white text-zinc-900 flex items-center justify-center font-extrabold mono text-xs">SQ</div>
           <span className="font-extrabold text-sm">SATQUERY AI</span>
         </div>
-        <select value={nav} onChange={(e) => setNav(e.target.value)} className="bg-zinc-800 border border-zinc-700 rounded-full px-3 py-1 text-sm">
+        <select value={nav} onChange={(e) => setNav(e.target.value)} aria-label="Section" className="bg-zinc-800 border border-zinc-700 rounded-full px-3 py-1 text-sm">
           {NAV.map((n) => (
             <option key={n.id} value={n.id}>{n.label}</option>
           ))}
@@ -484,10 +484,19 @@ function AnalysisWorkspace(props: any) {
             </CardHeader>
 
             <div
+              role="button"
+              tabIndex={0}
+              aria-label="Upload imagery: drop files here or press Enter to browse"
               onDragOver={(e) => e.preventDefault()}
               onDrop={onDrop}
               onClick={() => fileInputRef.current?.click()}
-              className="m-4 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 transition p-7 text-center cursor-pointer"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  fileInputRef.current?.click();
+                }
+              }}
+              className="m-4 rounded-2xl border-2 border-dashed border-zinc-300 bg-zinc-50 hover:bg-zinc-100 focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:outline-none transition p-7 text-center cursor-pointer"
             >
               <div className="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center mx-auto">
                 <Upload className="w-5 h-5" />
@@ -499,8 +508,8 @@ function AnalysisWorkspace(props: any) {
                 <span className="px-2 py-1 bg-white border rounded-full">PNG (benchmarks)</span>
                 <span className="px-2 py-1 bg-white border rounded-full">JPEG (benchmarks)</span>
               </div>
-              <input ref={fileInputRef} type="file" multiple accept=".tif,.tiff,.png,.jpg,.jpeg" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
             </div>
+            <input ref={fileInputRef} type="file" multiple accept=".tif,.tiff,.png,.jpg,.jpeg" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
 
             {files.length > 0 && (
               <div className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -511,7 +520,7 @@ function AnalysisWorkspace(props: any) {
                       <div className="text-xs font-semibold truncate">{f.name}</div>
                       <div className="text-[11px] mono text-zinc-500">{(f.size / 1024).toFixed(0)} KB • {f.type || "unknown"}</div>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); setFiles((prev: File[]) => prev.filter((_, idx) => idx !== i)); }} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center">
+                    <button onClick={(e) => { e.stopPropagation(); setFiles((prev: File[]) => prev.filter((_, idx) => idx !== i)); }} aria-label={`Remove ${f.name}`} className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center">
                       <X className="w-4 h-4" />
                     </button>
                     <div className="absolute bottom-10 left-1.5 text-[10px] mono px-1.5 py-0.5 rounded-full bg-zinc-900 text-white">#{i + 1}</div>
@@ -552,7 +561,7 @@ function AnalysisWorkspace(props: any) {
               ))}
             </div>
             <div className="mt-4 flex items-center gap-3">
-              <Button onClick={runAnalysis} disabled={loading || !query.trim() || files.length === 0} className="flex-1 py-3 gap-2">
+              <Button onClick={runAnalysis} disabled={loading || !query.trim() || files.length === 0} aria-busy={loading} className="flex-1 py-3 gap-2">
                 {loading ? <Clock className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />} {loading ? "ANALYZING…" : "ANALYZE"}
               </Button>
               <span className="text-xs text-zinc-500 mono">{files.length} image(s) • {query.length} chars</span>
@@ -567,7 +576,7 @@ function AnalysisWorkspace(props: any) {
                 </button>
               ))}
             </div>
-            {error && <div className="mt-3 text-sm bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-xl">Error: {error}</div>}
+            {error && <div role="alert" className="mt-3 text-sm bg-red-50 border border-red-200 text-red-800 px-3 py-2 rounded-xl">Error: {error}</div>}
           </Card>
 
           {/* Visual evidence */}
@@ -581,6 +590,7 @@ function AnalysisWorkspace(props: any) {
                   <button
                     key={t}
                     onClick={() => setEvidenceTab(t)}
+                    aria-pressed={evidenceTab === t}
                     className={cn("px-2.5 py-1 rounded-full border font-semibold capitalize", evidenceTab === t ? "bg-zinc-900 text-white border-zinc-900" : "bg-white hover:bg-zinc-50")}
                   >
                     {t}
@@ -674,7 +684,7 @@ function AnalysisWorkspace(props: any) {
               <CardTitle>RESULT</CardTitle>
               {result && <Badge className="bg-zinc-900 text-white mono">{result.task}</Badge>}
             </CardHeader>
-            <div className="p-5 space-y-4">
+            <div className="p-5 space-y-4" aria-live="polite">
               {!result ? (
                 <div className="text-sm text-zinc-500">—</div>
               ) : (
@@ -828,7 +838,7 @@ function EvidenceView({ result, tab, compare, setCompare }: any) {
               <img src={`data:image/png;base64,${result.previews[1].preview_b64}`} className="absolute inset-0 w-full h-full object-contain" alt="T2" />
             </div>
             <div className="absolute top-0 bottom-0 w-px -ml-px bg-white/80" style={{ left: `${compare}%` }} aria-hidden="true" />
-            <input type="range" min={0} max={100} value={compare} onChange={(e) => setCompare(Number(e.target.value))} className="absolute bottom-2 left-1/2 -translate-x-1/2 w-3/4" />
+            <input type="range" min={0} max={100} value={compare} onChange={(e) => setCompare(Number(e.target.value))} aria-label="Before/after split position" className="absolute bottom-2 left-1/2 -translate-x-1/2 w-3/4" />
             <div className="absolute top-2 left-2 mono text-[10px] bg-black/70 text-white px-2 py-1 rounded-full">T1</div>
             <div className="absolute top-2 right-2 mono text-[10px] bg-white/90 text-zinc-900 px-2 py-1 rounded-full">T2</div>
           </div>
