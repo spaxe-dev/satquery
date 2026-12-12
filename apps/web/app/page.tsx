@@ -660,7 +660,7 @@ function AnalysisWorkspace(props: any) {
               </span>
             </button>
             {traceOpen && (
-              <div className="p-4 mono text-xs leading-relaxed space-y-1.5 max-h-[380px] overflow-auto bg-zinc-900 text-zinc-100 scrollbar-thin">
+              <div tabIndex={0} role="log" aria-label="Agent execution trace" className="p-4 mono text-xs leading-relaxed space-y-1.5 max-h-[380px] overflow-auto bg-zinc-900 text-zinc-100 scrollbar-thin">
                 {!result ? (
                   <div className="text-zinc-400">Awaiting analysis… The agent will emit task → validation → tool selection → execution → fusion → confidence.</div>
                 ) : (
