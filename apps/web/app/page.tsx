@@ -31,7 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { Card, CardHeader, CardTitle, Badge, Button } from "@/components/ui";
-import { analyze, getHealth, getRegistry, type AnalysisResponse } from "@/lib/api";
+import { analyze, getHealth, getRegistry, listReports, getReport, type AnalysisResponse, type StoredReport } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -70,6 +70,7 @@ export default function Page() {
   const [health, setHealth] = useState<any>(null);
   const [registry, setRegistry] = useState<any>(null);
   const [recent, setRecent] = useState<AnalysisResponse[]>([]);
+  const [savedReports, setSavedReports] = useState<StoredReport[]>([]);
   const [query, setQuery] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -97,6 +98,14 @@ export default function Page() {
     return () => urls.forEach((u) => URL.revokeObjectURL(u));
   }, [files]);
 
+  const refreshReports = useCallback(() => {
+    listReports().then(setSavedReports).catch(() => setSavedReports([]));
+  }, []);
+
+  useEffect(() => {
+    refreshReports();
+  }, [refreshReports]);
+
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     const list = Array.from(e.dataTransfer.files).slice(0, 4 - files.length);
@@ -121,6 +130,7 @@ export default function Page() {
       res.client_latency_ms = Math.round(performance.now() - started);
       setResult(res);
       setRecent((prev) => [res, ...prev].slice(0, 8));
+      refreshReports();
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -154,10 +164,27 @@ export default function Page() {
       setResult(res);
       setRecent((prev) => [res, ...prev].slice(0, 8));
       setNav("analysis");
+      refreshReports();
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openReport = async (id: string) => {
+    setError(null);
+    try {
+      const res = await getReport(id);
+      setResult(res);
+      setQuery(res.query);
+      setFiles([]);
+      setActiveDemo(null);
+      setNav("analysis");
+      setRecent((prev) => [res, ...prev.filter((r) => r.report_id !== res.report_id)].slice(0, 8));
+    } catch (e: any) {
+      setError(e.message);
+      setNav("analysis");
     }
   };
 
@@ -272,7 +299,7 @@ export default function Page() {
         {nav === "models" && <ModelsView registry={registry} />}
         {nav === "tools" && <ToolsView registry={registry} />}
         {nav === "runs" && <RunsView recent={recent} setNav={setNav} />}
-        {nav === "reports" && <ReportsView recent={recent} />}
+        {nav === "reports" && <ReportsView savedReports={savedReports} onOpen={openReport} />}
         {nav === "health" && <HealthView health={health} registry={registry} />}
         {nav === "settings" && <SettingsView />}
       </main>
@@ -523,6 +550,12 @@ function AnalysisWorkspace(props: any) {
               </div>
             </div>
             <input ref={fileInputRef} type="file" multiple accept=".tif,.tiff,.png,.jpg,.jpeg" className="hidden" onChange={(e) => handleFiles(e.target.files)} />
+
+            {files.length === 0 && result && (
+              <div className="mx-4 mb-4 text-xs mono bg-zinc-50 border border-zinc-200 text-zinc-600 px-3 py-2 rounded-xl">
+                Showing saved report {result.report_id} — evidence and trace are reloaded from the backend; the original uploads are not re-attached.
+              </div>
+            )}
 
             {files.length > 0 && (
               <div className="px-4 pb-4 grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -1064,18 +1097,31 @@ function RunsView({ recent, setNav }: any) {
     </div>
   );
 }
-function ReportsView({ recent }: any) {
+function ReportsView({ savedReports, onOpen }: any) {
   return (
     <div className="max-w-[1480px] mx-auto px-6 py-8 space-y-4">
       <h1 className="text-2xl font-extrabold">Reports</h1>
-      <p className="text-sm text-zinc-500">Each analysis saves <span className="mono">reports/report_&lt;id&gt;.json</span> with query, metas, task, tools, params, result, confidence, trace — plus PDF via <span className="mono">scripts/generate_pdf.py</span>.</p>
-      {recent.length === 0 ? <div className="text-sm text-zinc-500 mt-4">No reports in this session. Run an analysis.</div> : recent.map((r: AnalysisResponse) => (
-        <Card key={r.report_id} className="p-4">
-          <div className="font-mono text-sm font-bold">{r.report_id}.json</div>
-          <div className="text-xs mono bg-zinc-50 border rounded-lg p-2 mt-2 overflow-auto">{JSON.stringify({ query: r.query, task: r.task, tools: r.tools_used.map((t: any) => t.tool_id), confidence: r.confidence }, null, 2).slice(0, 800)}</div>
-          <Button className="mt-3" onClick={() => downloadJSON(r)}><Download className="w-4 h-4 mr-2" />Download JSON</Button>
-        </Card>
-      ))}
+      <p className="text-sm text-zinc-500">The backend saves every analysis as <span className="mono">reports/report_&lt;id&gt;.json</span>. Open one to reload its answer, evidence and trace.</p>
+      {savedReports.length === 0 ? (
+        <div className="text-sm text-zinc-500 mt-4">No saved reports found. Run an analysis.</div>
+      ) : (
+        <div className="space-y-2">
+          {savedReports.map((r: StoredReport) => (
+            <Card key={r.report_id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-mono text-sm font-bold">{r.report_id}.json</div>
+                <div className="text-xs mono text-zinc-500">{r.mtime ? new Date(r.mtime).toLocaleString() : ""}</div>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <a href={`/api/reports/${r.report_id}`} target="_blank" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-300 bg-white text-sm font-semibold">
+                  Raw JSON <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <Button onClick={() => onOpen(r.report_id)} aria-label={`Open report ${r.report_id}`}>Open</Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
