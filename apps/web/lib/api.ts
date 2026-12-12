@@ -46,6 +46,7 @@ export type AnalysisResponse = {
   optical_evidence?: any;
   sar_evidence?: any;
   fusion_evidence?: any;
+  client_latency_ms?: number;
 };
 
 export async function analyze(query: string, files: File[]): Promise<AnalysisResponse> {

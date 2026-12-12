@@ -116,7 +116,9 @@ export default function Page() {
     setError(null);
     setResult(null);
     try {
+      const started = performance.now();
       const res = await analyze(query, files);
+      res.client_latency_ms = Math.round(performance.now() - started);
       setResult(res);
       setRecent((prev) => [res, ...prev].slice(0, 8));
     } catch (e: any) {
@@ -146,7 +148,9 @@ export default function Page() {
       }
       setFiles(fetched);
       // wait a tick for state, then analyze with fetched files directly
+      const started = performance.now();
       const res = await analyze(demo.query, fetched);
+      res.client_latency_ms = Math.round(performance.now() - started);
       setResult(res);
       setRecent((prev) => [res, ...prev].slice(0, 8));
       setNav("analysis");
@@ -281,10 +285,14 @@ export default function Page() {
 // ---------------------------------------------------------------------------
 function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: any) {
   const toolCount = registry?.tools?.length ?? 5;
+  const measured = recent.filter((r: any) => typeof r.client_latency_ms === "number");
+  const avgLatency = measured.length
+    ? `${Math.round(measured.reduce((a: number, r: any) => a + r.client_latency_ms, 0) / measured.length)}ms`
+    : "—";
   const stats = [
     { label: "Analyses", value: recent.length, sub: "this session", icon: BarChart3, color: "bg-zinc-900 text-white" },
     { label: "Successful", value: recent.filter((r: any) => !r.refused).length, sub: "non-refused", icon: CheckCircle2, color: "bg-emerald-600 text-white" },
-    { label: "Avg Latency", value: recent.length ? `${Math.round(recent.reduce((a: number, r: any) => a + (r.execution_trace?.length || 0), 0) / recent.length * 45)}ms` : "—", sub: "est. CPU 512²", icon: Clock, color: "bg-white border text-zinc-900" },
+    { label: "Avg Latency", value: avgLatency, sub: measured.length ? "measured round trip" : "no runs yet", icon: Clock, color: "bg-white border text-zinc-900" },
     { label: "Tools", value: toolCount, sub: "registry ready", icon: Layers, color: "bg-white border text-zinc-900" },
   ];
   return (
