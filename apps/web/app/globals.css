@@ -2,8 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-* { font-family: Inter, system-ui, sans-serif; }
-.mono { font-family: 'JetBrains Mono', monospace; }
+* { font-family: var(--font-inter), system-ui, sans-serif; }
+.mono { font-family: var(--font-mono), monospace; }
 .grid-bg {
   background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.06) 1px, transparent 0);
   background-size: 22px 22px;
