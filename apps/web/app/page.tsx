@@ -815,7 +815,7 @@ function AnalysisWorkspace(props: any) {
                 <div className="bg-zinc-50 border rounded-xl p-3 space-y-1">
                   <div>report_id: {result.report_id}</div>
                   <div>timestamp: {result.timestamp}</div>
-                  <div>is_heuristic: {String(result.is_heuristic)}</div>
+                  <div>is_heuristic: {String(result.is_heuristic ?? result.confidence.is_heuristic)}</div>
                   <div>vlm: attempted={String(result.vlm_attempted)} loaded={String(result.vlm_loaded)} valid={String(result.vlm_generation_valid)}</div>
                   {result.fallback_reason && <div>fallback: {result.fallback_reason}</div>}
                 </div>
