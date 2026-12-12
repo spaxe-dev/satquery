@@ -433,7 +433,7 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
             ))}
           </div>
           <div className="px-4 pb-4 text-xs text-zinc-500">
-            Future integrations are via <span className="mono">packages/geospatial</span> and <span className="mono">DataSource → Connector → Catalog → Asset</span> — see <span className="mono">docs/DATA_SOURCES.md</span>.
+            Future integrations are via <span className="mono">packages/geospatial</span> and <span className="mono">DataSource → Connector → Catalog → Asset</span> — see <span className="mono">docs/DATA_AND_INTEGRATION_ROADMAP.md</span>.
           </div>
         </Card>
       </div>
@@ -988,7 +988,7 @@ function ModelsView({ registry }: any) {
       <Card className="p-4">
         <div className="text-sm font-bold">Model abstraction</div>
         <p className="text-xs text-zinc-600 mt-1">
-          App uses <span className="mono">packages/models/adapter.py::ModelAdapter</span> — orchestrator asks &quot;which model provides capability X?&quot; not &quot;call Qwen&quot;. Swappable: heuristic → BLIP LoRA → Qwen2-VL QLoRA → cloud model without rewriting the app. See <span className="mono">docs/MODEL_ABSTRACTION.md</span>.
+          App uses <span className="mono">packages/models/adapter.py::ModelAdapter</span> — orchestrator asks &quot;which model provides capability X?&quot; not &quot;call Qwen&quot;. Swappable: heuristic → BLIP LoRA → Qwen2-VL QLoRA → cloud model without rewriting the app. See <span className="mono">docs/MODEL_ARCHITECTURE.md</span>.
         </p>
       </Card>
     </div>
@@ -1017,7 +1017,7 @@ function ToolsView({ registry }: any) {
       <Card className="p-4">
         <div className="text-sm font-bold">Tool contract</div>
         <p className="text-xs text-zinc-600 mt-1">
-          Every tool implements <span className="mono">packages/tools/base.py::SpecialistTool</span> (spec, execute, health, provenance, input validation). Registry selects by capability. See <span className="mono">docs/TOOL_ABSTRACTION.md</span>.
+          Every tool implements <span className="mono">packages/tools/base.py::SpecialistTool</span> (spec, execute, health, provenance, input validation). Registry selects by capability. See <span className="mono">docs/TOOL_ARCHITECTURE.md</span>.
         </p>
       </Card>
     </div>
