@@ -447,7 +447,7 @@ function AnalysisWorkspace(props: any) {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={clearAll}>Clear</Button>
-          <a href="/api/docs" target="_blank" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 bg-white text-sm font-semibold">
+          <a href="/docs" target="_blank" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 bg-white text-sm font-semibold">
             API Docs <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
