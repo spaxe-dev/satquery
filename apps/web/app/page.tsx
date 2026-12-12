@@ -318,7 +318,7 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
     : "—";
   const stats = [
     { label: "Analyses", value: recent.length, sub: "this session", icon: BarChart3, color: "bg-zinc-900 text-white" },
-    { label: "Successful", value: recent.filter((r: any) => !r.refused).length, sub: "non-refused", icon: CheckCircle2, color: "bg-emerald-600 text-white" },
+    { label: "Successful", value: recent.filter((r: any) => !r.refused).length, sub: "non-refused", icon: CheckCircle2, color: "bg-emerald-700 text-white" },
     { label: "Avg Latency", value: avgLatency, sub: measured.length ? "measured round trip" : "no runs yet", icon: Clock, color: "bg-white border text-zinc-900" },
     { label: "Tools", value: toolCount, sub: "registry ready", icon: Layers, color: "bg-white border text-zinc-900" },
   ];
@@ -386,7 +386,7 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
               </button>
             ))}
           </div>
-          <div className="px-4 pb-4 text-xs text-zinc-500">
+          <div className="px-4 pb-4 text-xs text-zinc-600">
             Demos fetch from <span className="mono bg-zinc-100 px-1.5 py-0.5 rounded">/data/demo</span> via FastAPI static mount (not SPA fallback) — validated by <span className="mono">test_demo_static.py</span>.
           </div>
         </Card>
@@ -396,7 +396,7 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4" /> System Health
             </CardTitle>
-            <Badge className={cn(health?.status === "ok" ? "bg-emerald-600 text-white" : "bg-red-600 text-white")}>
+            <Badge className={cn(health?.status === "ok" ? "bg-emerald-700 text-white" : "bg-red-600 text-white")}>
               {health?.status === "ok" ? "● healthy" : "● checking"}
             </Badge>
           </CardHeader>
@@ -468,11 +468,11 @@ function Overview({ health, registry, recent, activeDemo, onRunDemo, setNav }: a
               <div key={s.name} className="rounded-xl border bg-zinc-50 p-3">
                 <div className="font-bold">{s.name}</div>
                 <div className="mono text-zinc-500">{s.modality}</div>
-                <div className={cn("mt-1 inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold", s.status === "ready" ? "bg-emerald-600 text-white" : "bg-zinc-900 text-white")}>{s.status}</div>
+                <div className={cn("mt-1 inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold", s.status === "ready" ? "bg-emerald-700 text-white" : "bg-zinc-900 text-white")}>{s.status}</div>
               </div>
             ))}
           </div>
-          <div className="px-4 pb-4 text-xs text-zinc-500">
+          <div className="px-4 pb-4 text-xs text-zinc-600">
             Future integrations are via <span className="mono">packages/geospatial</span> and <span className="mono">DataSource → Connector → Catalog → Asset</span> — see <span className="mono">docs/DATA_AND_INTEGRATION_ROADMAP.md</span>.
           </div>
         </Card>
@@ -1013,7 +1013,7 @@ function DatasetsView() {
             <div className="text-xs text-zinc-500 mt-1">{d.role}</div>
             <div className="text-xs mono mt-2 bg-zinc-50 border rounded-lg px-2 py-1">{d.path}</div>
             <div className="mt-2 flex items-center gap-2">
-              <Badge className={cn(d.status === "present" ? "bg-emerald-600 text-white" : "bg-zinc-900 text-white")}>{d.status}</Badge>
+              <Badge className={cn(d.status === "present" ? "bg-emerald-700 text-white" : "bg-zinc-900 text-white")}>{d.status}</Badge>
               <span className="text-xs mono text-zinc-500">{d.count}</span>
             </div>
           </Card>
@@ -1039,7 +1039,7 @@ function ModelsView({ registry }: any) {
             <div className="text-sm font-semibold">{t.name}</div>
             <div className="text-xs text-zinc-500 mt-1">{t.capability?.join(" • ")} • {t.modality?.join("/")}</div>
             <div className="text-xs mono bg-zinc-50 border rounded-lg px-2 py-1 mt-2">base: {t.base_model}</div>
-            <Badge className="mt-2 bg-emerald-600 text-white">{t.status}</Badge>
+            <Badge className="mt-2 bg-emerald-700 text-white">{t.status}</Badge>
           </Card>
         ))}
       </div>
@@ -1089,7 +1089,7 @@ function RunsView({ recent, setNav }: any) {
         <Card key={r.report_id} className="p-4">
           <div className="flex items-center justify-between">
             <div className="font-bold mono text-sm">{r.report_id}</div>
-            <Badge className={cn(r.refused ? "bg-red-600 text-white" : "bg-emerald-600 text-white")}>{r.refused ? "refused" : r.task}</Badge>
+            <Badge className={cn(r.refused ? "bg-red-600 text-white" : "bg-emerald-700 text-white")}>{r.refused ? "refused" : r.task}</Badge>
           </div>
           <div className="text-sm mt-1">{r.query}</div>
           <div className="text-xs mono text-zinc-500 mt-1">{r.timestamp} • {r.tools_used.length} tools • overall {r.confidence.overall.toFixed(2)}</div>
