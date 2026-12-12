@@ -472,11 +472,11 @@ function AnalysisWorkspace(props: any) {
           {/* Image workspace */}
           <Card className="overflow-hidden">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 whitespace-nowrap">
                 <ImageIcon className="w-4 h-4" /> IMAGE WORKSPACE
               </CardTitle>
-              <div className="flex items-center gap-2">
-                <Badge className="bg-zinc-900 text-white mono">{files.length} image(s) • max 4</Badge>
+              <div className="flex items-center gap-2 shrink-0">
+                <Badge className="bg-zinc-900 text-white mono whitespace-nowrap">{files.length}/4 images</Badge>
                 <Button variant="outline" className="text-xs py-1 px-2" onClick={clearAll}>
                   Clear
                 </Button>
