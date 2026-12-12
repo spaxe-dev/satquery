@@ -4,35 +4,145 @@ export const ConfidenceSchema = z.object({
   input_quality: z.number().min(0).max(1),
   model_confidence: z.number().min(0).max(1),
   evidence_agreement: z.number().min(0).max(1),
+  cross_modal_support: z.number().min(0).max(1).nullish(),
   overall: z.number().min(0).max(1),
   is_heuristic: z.boolean(),
 });
-export type ConfidenceT = z.infer<typeof ConfidenceSchema>;
 
 export const ExecutionStepSchema = z.object({
   step: z.number(),
   action: z.string(),
   detail: z.string(),
   status: z.enum(["ok", "warn", "error", "skipped"]),
-  tool: z.string().optional(),
-  duration_ms: z.number().optional(),
+  tool: z.string().nullish(),
+  duration_ms: z.number().nullish(),
 });
 
-export const AnalysisResponseSchema = z.object({
-  task: z.string(),
-  answer: z.string(),
-  report_id: z.string(),
-  refused: z.boolean(),
-  confidence: ConfidenceSchema,
-  execution_trace: z.array(ExecutionStepSchema),
-  is_heuristic: z.boolean().optional(),
-  fallback_reason: z.string().optional(),
-}).passthrough();
+const RasterMetaSchema = z
+  .object({
+    width: z.number(),
+    height: z.number(),
+    modality: z.string(),
+  })
+  .passthrough();
 
-export const DEMOS = [
-  { id: "single", label: "Single-image VQA", files: ["data/demo/single_image/scene_1.png"], query: "Describe the land-cover and major objects visible in this image." },
-  { id: "temporal", label: "Bi-temporal change", files: ["data/demo/temporal_pairs/flood_T1.png", "data/demo/temporal_pairs/flood_T2.png"], query: "What changed between these two dates, and where?" },
-  { id: "optical-sar", label: "Optical + SAR", files: ["data/demo/optical_sar_pairs/pair1_optical.png", "data/demo/optical_sar_pairs/pair1_sar.png"], query: "Use the optical and SAR images together to identify built-up and water-covered regions." },
-  { id: "hero", label: "Compound + SAR corroboration", files: ["data/demo/temporal_pairs/flood_T1.png", "data/demo/temporal_pairs/flood_T2.png", "data/demo/optical_sar_pairs/flood_sar.png"], query: "What changed between the dates, and can SAR corroborate it?" },
-  { id: "invalid", label: "Invalid refusal", files: ["data/demo/invalid_inputs/small_128.png", "data/demo/invalid_inputs/large_512.png"], query: "What changed between these two dates?" },
-] as const;
+const PreviewSchema = z.object({
+  filename: z.string(),
+  meta: RasterMetaSchema,
+  preview_b64: z.string().nullish(),
+});
+
+const GroundingBoxSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+  label: z.string(),
+  confidence: z.number(),
+});
+
+const ToolUsedSchema = z.object({
+  tool_id: z.string(),
+  tool_name: z.string().nullish(),
+  reason: z.string(),
+  params: z.record(z.unknown()).nullish(),
+});
+
+const OpticalEvidenceSchema = z
+  .object({
+    water_pct: z.number().nullish(),
+    veg_pct: z.number().nullish(),
+    built_pct: z.number().nullish(),
+    evidence: z.unknown().nullish(),
+  })
+  .passthrough();
+
+const SarEvidenceSchema = z
+  .object({
+    water_pct: z.number().nullish(),
+    built_pct: z.number().nullish(),
+    mean_backscatter: z.number().nullish(),
+    speckle_cv: z.number().nullish(),
+    evidence: z.unknown().nullish(),
+  })
+  .passthrough();
+
+const FusionEvidenceSchema = z
+  .object({
+    mean_iou: z.number().nullish(),
+    water_iou: z.number().nullish(),
+    built_iou: z.number().nullish(),
+    agreement_label: z.string().nullish(),
+    corroboration: z.string().nullish(),
+  })
+  .passthrough();
+
+const ValidationSchema = z
+  .object({
+    valid: z.boolean(),
+    reason: z.string().nullish(),
+    warnings: z.array(z.string()).default([]),
+  })
+  .passthrough();
+
+export const AnalysisResponseSchema = z
+  .object({
+    task: z.string(),
+    query: z.string().default(""),
+    answer: z.string(),
+    caption: z.string().nullish(),
+    grounding_boxes: z.array(GroundingBoxSchema).default([]),
+    change_description: z.string().nullish(),
+    change_area_pct: z.number().nullish(),
+    fused_statement: z.string().nullish(),
+    change_map_b64: z.string().nullish(),
+    optical_overlay_b64: z.string().nullish(),
+    sar_overlay_b64: z.string().nullish(),
+    fused_overlay_b64: z.string().nullish(),
+    fused_union_b64: z.string().nullish(),
+    confidence: ConfidenceSchema,
+    execution_trace: z.array(ExecutionStepSchema),
+    tools_used: z.array(ToolUsedSchema),
+    validation: ValidationSchema,
+    timestamp: z.string(),
+    report_id: z.string(),
+    refused: z.boolean(),
+    vlm_attempted: z.boolean().nullish(),
+    vlm_loaded: z.boolean().nullish(),
+    vlm_generation_valid: z.boolean().nullish(),
+    is_heuristic: z.boolean().nullish(),
+    fallback_reason: z.string().nullish(),
+    previews: z.array(PreviewSchema).default([]),
+    optical_evidence: OpticalEvidenceSchema.nullish(),
+    sar_evidence: SarEvidenceSchema.nullish(),
+    fusion_evidence: FusionEvidenceSchema.nullish(),
+  })
+  .passthrough();
+
+export const StoredReportSchema = z
+  .object({
+    report_id: z.string(),
+    mtime: z.string(),
+  })
+  .passthrough();
+
+export type Confidence = z.infer<typeof ConfidenceSchema>;
+export type ExecutionStep = z.infer<typeof ExecutionStepSchema>;
+export type GroundingBox = z.infer<typeof GroundingBoxSchema>;
+export type Preview = z.infer<typeof PreviewSchema>;
+export type Validation = z.infer<typeof ValidationSchema>;
+export type AnalysisResponse = z.infer<typeof AnalysisResponseSchema> & {
+  client_latency_ms?: number;
+};
+export type StoredReport = z.infer<typeof StoredReportSchema>;
+
+export type Health = { status: string; version?: string; service?: string };
+export type ToolSpec = {
+  id: string;
+  name: string;
+  capability: string[];
+  modality: string[];
+  base_model: string;
+  status: string;
+};
+export type Registry = { tools: ToolSpec[] };

@@ -1,85 +1,81 @@
-export type Confidence = {
-  input_quality: number;
-  model_confidence: number;
-  evidence_agreement: number;
-  cross_modal_support?: number | null;
-  overall: number;
-  is_heuristic: boolean;
-};
+import {
+  AnalysisResponseSchema,
+  StoredReportSchema,
+  type AnalysisResponse,
+  type Health,
+  type Registry,
+  type StoredReport,
+} from "@/lib/schemas";
+import { z } from "zod";
 
-export type ExecutionStep = {
-  step: number;
-  action: string;
-  detail: string;
-  status: "ok" | "warn" | "error" | "skipped";
-  tool?: string;
-  duration_ms?: number;
-};
+export type { AnalysisResponse, Health, Registry, StoredReport };
 
-export type AnalysisResponse = {
-  task: string;
-  query: string;
-  answer: string;
-  caption?: string;
-  grounding_boxes: Array<{ x: number; y: number; w: number; h: number; label: string; confidence: number }>;
-  change_description?: string;
-  change_area_pct?: number;
-  fused_statement?: string;
-  change_map_b64?: string;
-  optical_overlay_b64?: string;
-  sar_overlay_b64?: string;
-  fused_overlay_b64?: string;
-  fused_union_b64?: string;
-  confidence: Confidence;
-  execution_trace: ExecutionStep[];
-  tools_used: Array<{ tool_id: string; tool_name: string; reason: string; params: any }>;
-  validation: { valid: boolean; reason?: string; warnings: string[] };
-  timestamp: string;
-  report_id: string;
-  refused: boolean;
-  vlm_attempted?: boolean;
-  vlm_loaded?: boolean;
-  vlm_generation_valid?: boolean | null;
-  is_heuristic?: boolean;
-  fallback_reason?: string;
-  previews: Array<{ filename: string; meta: any; preview_b64: string }>;
-  optical_evidence?: any;
-  sar_evidence?: any;
-  fusion_evidence?: any;
-  client_latency_ms?: number;
-};
+function failure(error: z.ZodError): string {
+  const first = error.issues[0];
+  const path = first?.path.join(".") || "payload";
+  return `${path}: ${first?.message ?? "invalid response"}`;
+}
+
+function parse<T extends z.ZodTypeAny>(schema: T, payload: unknown, what: string): z.infer<T> {
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) throw new Error(`${what} response is not valid (${failure(parsed.error)})`);
+  return parsed.data;
+}
+
+async function readJson(r: Response): Promise<unknown> {
+  try {
+    return await r.json();
+  } catch {
+    throw new Error(`Backend returned ${r.status} with a non-JSON body — is the API running on :8000?`);
+  }
+}
+
+function detailOf(payload: unknown): string | null {
+  if (payload && typeof payload === "object" && "detail" in payload) {
+    const detail = (payload as { detail: unknown }).detail;
+    return typeof detail === "string" ? detail : null;
+  }
+  return null;
+}
 
 export async function analyze(query: string, files: File[]): Promise<AnalysisResponse> {
-  const fd = new FormData();
-  fd.append("query", query);
-  for (const f of files) fd.append("images", f, f.name);
-  const r = await fetch("/api/analyze", { method: "POST", body: fd });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.detail || "Analysis failed");
-  return j as AnalysisResponse;
+  const body = new FormData();
+  body.append("query", query);
+  for (const f of files) body.append("images", f, f.name);
+
+  const started = performance.now();
+  const r = await fetch("/api/analyze", { method: "POST", body });
+  const payload = await readJson(r);
+  if (!r.ok) throw new Error(detailOf(payload) || `Analysis failed (${r.status})`);
+
+  return {
+    ...parse(AnalysisResponseSchema, payload, "Analysis"),
+    client_latency_ms: Math.round(performance.now() - started),
+  };
 }
 
-export async function getRegistry() {
+export async function getRegistry(): Promise<Registry> {
   const r = await fetch("/api/registry");
-  return r.json();
+  if (!r.ok) throw new Error("Could not load the tool registry");
+  return (await r.json()) as Registry;
 }
 
-export async function getHealth() {
+export async function getHealth(): Promise<Health> {
   const r = await fetch("/api/health");
-  return r.json();
+  if (!r.ok) throw new Error("Backend health check failed");
+  return (await r.json()) as Health;
 }
-
-export type StoredReport = { report_id: string; mtime: string };
 
 export async function listReports(): Promise<StoredReport[]> {
   const r = await fetch("/api/reports");
-  if (!r.ok) throw new Error("Could not list saved reports");
-  return r.json();
+  const payload = await readJson(r);
+  if (!r.ok) throw new Error(detailOf(payload) || `Could not list saved reports (${r.status})`);
+  return parse(z.array(StoredReportSchema), payload, "Report list");
 }
 
 export async function getReport(id: string): Promise<AnalysisResponse> {
   const r = await fetch(`/api/reports/${id}`);
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.detail || "Could not load report");
-  return j as AnalysisResponse;
+  const payload = await readJson(r);
+  if (!r.ok) throw new Error(detailOf(payload) || `Could not load report ${id} (${r.status})`);
+  return parse(AnalysisResponseSchema, payload, "Saved report");
 }
