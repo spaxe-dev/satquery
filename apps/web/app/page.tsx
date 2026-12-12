@@ -811,9 +811,10 @@ function EvidenceView({ result, tab, compare, setCompare }: any) {
           </div>
           <div className="relative h-56 bg-zinc-900 overflow-hidden select-none">
             <img src={`data:image/png;base64,${result.previews[0].preview_b64}`} className="absolute inset-0 w-full h-full object-contain" alt="T1" />
-            <div className="absolute inset-0 w-full h-full overflow-hidden" style={{ width: `${compare}%` }}>
-              <img src={`data:image/png;base64,${result.previews[1].preview_b64}`} className="absolute inset-0 w-full h-full object-contain bg-zinc-900" alt="T2" />
+            <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${compare}%)` }}>
+              <img src={`data:image/png;base64,${result.previews[1].preview_b64}`} className="absolute inset-0 w-full h-full object-contain" alt="T2" />
             </div>
+            <div className="absolute top-0 bottom-0 w-px -ml-px bg-white/80" style={{ left: `${compare}%` }} aria-hidden="true" />
             <input type="range" min={0} max={100} value={compare} onChange={(e) => setCompare(Number(e.target.value))} className="absolute bottom-2 left-1/2 -translate-x-1/2 w-3/4" />
             <div className="absolute top-2 left-2 mono text-[10px] bg-black/70 text-white px-2 py-1 rounded-full">T1</div>
             <div className="absolute top-2 right-2 mono text-[10px] bg-white/90 text-zinc-900 px-2 py-1 rounded-full">T2</div>
