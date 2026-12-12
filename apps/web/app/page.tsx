@@ -540,14 +540,14 @@ function AnalysisWorkspace(props: any) {
             />
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
               {[
-                "Describe the land-cover and major objects visible in this image.",
-                "What changed between these two dates, and where did the change occur?",
-                "Use the optical and SAR images together to identify built-up and water-covered regions.",
-                "What changed between the two dates, and can the SAR imagery corroborate the change?",
-                "Highlight the water body referred to in the query.",
-              ].map((q) => (
-                <button key={q} onClick={() => setQuery(q)} className="px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 font-semibold text-xs">
-                  {q.slice(0, 28)}…
+                { label: "Describe land-cover", q: "Describe the land-cover and major objects visible in this image." },
+                { label: "What changed?", q: "What changed between these two dates, and where did the change occur?" },
+                { label: "Optical + SAR", q: "Use the optical and SAR images together to identify built-up and water-covered regions." },
+                { label: "SAR corroborates?", q: "What changed between the two dates, and can the SAR imagery corroborate the change?" },
+                { label: "Highlight water body", q: "Highlight the water body referred to in the query." },
+              ].map((p) => (
+                <button key={p.q} onClick={() => setQuery(p.q)} title={p.q} aria-label={p.q} className="px-3 py-1.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 font-semibold text-xs">
+                  {p.label}
                 </button>
               ))}
             </div>
