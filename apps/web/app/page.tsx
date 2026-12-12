@@ -683,13 +683,15 @@ function AnalysisWorkspace(props: any) {
                     ))}
                     {result.tools_used.length === 0 && <span className="text-sm text-red-600">Refused — no tools executed. See trace for reason.</span>}
                   </div>
-                  <div className="text-xs mono bg-zinc-50 border rounded-xl p-3 space-y-1">
-                    {result.tools_used.map((t: any) => (
-                      <div key={t.tool_id}>
-                        <span className="font-bold">{t.tool_id}</span>: {t.reason} <span className="text-zinc-500">{JSON.stringify(t.params)}</span>
-                      </div>
-                    ))}
-                  </div>
+                  {result.tools_used.length > 0 && (
+                    <div className="text-xs mono bg-zinc-50 border rounded-xl p-3 space-y-1">
+                      {result.tools_used.map((t: any) => (
+                        <div key={t.tool_id}>
+                          <span className="font-bold">{t.tool_id}</span>: {t.reason} <span className="text-zinc-500">{JSON.stringify(t.params)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
